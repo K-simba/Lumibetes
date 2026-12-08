@@ -268,7 +268,7 @@ Object.assign(M,{foudre:['Orage céleste','Volt',100,90,5,'par'],sabre:['Sabre a
 const ATK={Fée:['eclat','lune'],Dragon:['griffe','colere'],Mécha:['rouage','canon'],Psy:['mental','psyko'],Toxic:['acide','toxine'],Feu:['braise','brasier'],Eau:['jet','vague'],Plante:['feuille','ronce'],Roche:['roc','nova'],Volt:['arc','nova'],Givre:['gel','blizz'],Vol:['bec','nova'],Normal:['bec','nova']};
 for(const[id,nom,ty,f,,,,,,evo,niv]of NEW){const mv=['choc','cri',...ATK[ty]],v=+f*3;S[id]=[nom,ty,48+v,50,60-v,44+v,mv,evo&&id+'2',+niv];if(evo)S[id+'2']=[evo,ty,74+v,74,82-v,62+v,mv]}
 S.orazur=['Orazur','Volt',90,85,70,95,['choc','onde','arc','foudre']];S.pyrasabre=['Pyrasabre','Feu',85,100,70,85,['choc','cri','braise','sabre']];S.narvalis=['Narvalis','Eau',105,80,90,65,['choc','cri','jet','maree']];
-const VERSION_JEU='Version 36 · Ouverture';
+const VERSION_JEU='Version 37 · Arènes';
 const NATURES=[['Fougueux',1,2],['Téméraire',1,2],['Bagarreur',1,2],['Brutal',1,3],['Têtu',1,3],['Massif',1,3],['Paisible',2,1],['Prudent',2,1],['Docile',2,1],['Placide',2,3],['Robuste',2,3],['Pantouflard',2,3],['Timide',3,1],['Vif',3,1],['Craintif',3,1],['Fonceur',3,2],['Pressé',3,2],['Espiègle',3,2],['Sérieux',0,0],['Calme',0,0],['Rêveur',0,0]];
 const stat=(m,i)=>{const b=Math.floor(S[m.s][2+i]*m.l/50)+(i?5:m.l+10);const n=NATURES[m.nat];if(!i||!n)return b;return n[1]==i?Math.floor(b*1.1):n[2]==i?Math.floor(b*.9):b};
 const learn=l=>[1,1,7,16,28].filter(v=>v<=l).length;
@@ -2091,7 +2091,7 @@ function fight2(t){
 let last=0,FA=0;
 function loop(t){requestAnimationFrame(loop);try{
  const dt=Math.min(40,t-last);last=t;
- if(mode=='ouverture')ouverture(t);else if(mode=='title'){const g=X.createLinearGradient(0,0,0,110);g.addColorStop(0,'#141a40');g.addColorStop(1,'#4a3a86');X.fillStyle=g;X.fillRect(0,0,240,160);
+ if(mode=='ouverture')ouverture(t);else if(mode=='title'&&window.ecranTitre2)ecranTitre2(t);else if(mode=='title'){const g=X.createLinearGradient(0,0,0,110);g.addColorStop(0,'#141a40');g.addColorStop(1,'#4a3a86');X.fillStyle=g;X.fillRect(0,0,240,160);
   for(let i=0;i<46;i++){const tw=(i*7+(t/260|0))%11==0;R((i*67)%240,(i*37)%96,tw?2:1,tw?2:1,i%5?'#ffffffb0':'#ffe37a')}
   X.fillStyle='#2a2a5a';X.beginPath();X.moveTo(0,104);for(let x=0;x<=240;x+=20)X.lineTo(x,84+Math.sin(x*.05)*10+Math.sin(x*.13)*5);X.lineTo(240,160);X.lineTo(0,160);X.fill();
   X.fillStyle='#3f7d55';X.fillRect(0,104,240,56);R(0,104,240,2,'#5aa070');
@@ -2846,7 +2846,7 @@ function pausePanel(t){const u=ui,n=u.o.length,rows=Math.ceil(n/2),x0=50,y0=4,w=
   pill(cx,cy+b,cw,ch,sel?'#ffe9a8':'#ffffffa8',5);pillS(cx+.5,cy+b+.5,cw-1,ch-1,sel?'#c4527a':'#9aaccc',5);
   const c=u.ic&&u.ic[i],im=c&&(ICON[c]||spr(c));if(im)X.drawImage(im,cx+4,cy+b+2,14,14);T(o,cx+22,cy+b+5,sel?'#a03060':'#2a3150',8)})}
 /* --- Nouveautés --- */
-const NOTES=[['Version 36 · Ouverture',['Animation d’introduction avant l’écran titre.','Nouveautés affichées au lancement.','Menu agrandi et plus lisible.','Options : apparence des boîtes (fond, contour, style, écriture).','Argent et objets gagnés en rouge dans les dialogues.','Aperçu de la nouvelle attaque avant d’en oublier une.']],
+const NOTES=[['Version 37 · Arènes',['Les arènes ne sont plus collées aux Centres de soin : elles sont désormais au bout de la rue principale, dans 7 villes.']],['Version 36 · Ouverture',['Animation d’introduction avant l’écran titre.','Nouveautés affichées au lancement.','Menu agrandi et plus lisible.','Options : apparence des boîtes (fond, contour, style, écriture).','Argent et objets gagnés en rouge dans les dialogues.','Aperçu de la nouvelle attaque avant d’en oublier une.']],
  ['Versions 32 à 35',['Héros, Maman, Team Obscura, Champions et Conseil des 4 redessinés.','Habitants de la carte redessinés, avec 4 directions et marche.','Décors de combat animés pour les arènes, la Ligue, Obscura et la Tour.']],
  ['Versions 30 et 31',['Les 152 Lumibêtes illustrées, portraits dans les dialogues.']]];
 function notesMaj(t){box(8,6,224,148);T('Nouveautés',16,12,'#c4527a',10);T(VERSION_JEU,100,14,'#556',7);let y=28;
@@ -2873,6 +2873,21 @@ function ouverture(t){if(OUV.t0==null)OUV.t0=t;const s=(t-OUV.t0)/1000;if(s>13.5
   if(s>10.1){X.globalAlpha=Math.min(1,(s-10.1)/.6);R(72,y+34,96,12,'#00000050');T('Version Aurore',80,y+36,'#bfe6ff',8);X.globalAlpha=1}
   for(let i=0;i<8;i++){const a=t/500+i*.8;R(120+Math.cos(a)*70,30+Math.sin(a*1.3)*16,1,1,'#fff')}}
  if(s>1&&(t/500|0)%2)T('Touche pour passer',164,150,'#8a90c0',6)}
+
+/* ===== Arènes séparées des Centres de soin (échange avec la maison du bout de la rue) ===== */
+function echangeArene(k){const m=MAPS[k];if(!m||!m.warp)return null;
+ const portes=Object.keys(m.warp).map(p=>[p,...p.split(',').map(Number),m.warp[p][0]]);
+ const da=portes.find(p=>MAPS[p[3]]?.kind=='arene'),ds=portes.find(p=>MAPS[p[3]]?.kind=='soin');if(!da||!ds)return null;
+ const[,ax,ay]=da,[,sx]=ds;if(Math.abs(ax-sx)>5)return null;
+ const cand=portes.filter(p=>p[2]==ay&&MAPS[p[3]]?.kind=='maison'&&Math.abs(p[1]-sx)>=12).sort((a,b)=>Math.abs(b[1]-sx)-Math.abs(a[1]-sx));if(!cand.length)return null;
+ const dm=cand[0],[,mx,my]=dm,A=[ax-2,ay-3],Mh=[mx-2,my-3];
+ for(let j=0;j<4;j++)for(let i=0;i<5;i++){const t=m.g[A[1]+j][A[0]+i];m.g[A[1]+j][A[0]+i]=m.g[Mh[1]+j][Mh[0]+i];m.g[Mh[1]+j][Mh[0]+i]=t}
+ const wa=m.warp[da[0]],wm=m.warp[dm[0]];m.warp[da[0]]=wm;m.warp[dm[0]]=wa;
+ const sortie=(id,ox,nx)=>{for(const v of Object.values(MAPS[id].warp||{}))if(v[0]==k&&v[1]==ox&&v[2]==ay+1)v[1]=nx};
+ sortie(wa[0],ax,mx);sortie(wm[0],mx,ax);
+ for(const n of m.npc)if(n.sign=='ARÈNE'&&n.x==ax){n.x=mx}
+ return[ax,mx]}
+for(const k of['givreval','dunaroc','fumerol','sylvaroc','mareehaute','brisevent','cime','ville'])echangeArene(k);
 
 requestAnimationFrame(loop);
 </script><script>navigator.serviceWorker?.register('sw.js')</script></body></html>
