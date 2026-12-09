@@ -3058,7 +3058,7 @@ const ABS=[['Rose','radial-gradient(circle at 35% 30%,#f08aae,#c4527a 55%,#9a3a5
 const TAILLES=[['Petite',.82],['Moyenne',1],['Grande',1.18]],FORMES=['Ronde','Carrée'];
 let CONS={c:0,e:0,p:0,a:0,t:1,f:0,l:1,r:1};try{Object.assign(CONS,JSON.parse(localStorage.getItem('lumi_console')||'{}'))}catch(e){}
 const stCons=document.createElement('style');document.head.appendChild(stCons);
-function appliqueConsole(){const c=COQUES[CONS.c],e=BORDS_E[CONS.e],p=PADS[CONS.p],a=ABS[CONS.a],k=TAILLES[CONS.t][1],r=FORMES[CONS.f]=='Ronde';
+function appliqueConsole(){const c=COQUES[CONS.c]||COQUES[0],e=BORDS_E[CONS.e]||BORDS_E[0],p=PADS[CONS.p]||PADS[0],a=ABS[CONS.a]||ABS[0],k=(TAILLES[CONS.t]||TAILLES[1])[1],r=FORMES[CONS.f]=='Ronde';
  stCons.textContent=`body{background:${c[1]}!important;color:${c[2]}}
 #c{width:min(100vw,75vh)!important;box-shadow:${e[1]}!important;border-radius:${CONS.e==5?0:8}px}
 #pad{width:min(96vw,500px)!important;margin-top:2px}
