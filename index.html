@@ -3,6 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>Lumibêtes</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><meta name="theme-color" content="#26304a">
+<meta name="theme-color" content="#26304a">
 <meta name="claude:search" content="Lumibêtes est un jeu de rôle jouable où l’on capture, entraîne et fait combattre des créatures originales. Style pixel art de console portable, villages, grotte, arène, boutique et trois sauvegardes.">
 <style>
 :root{box-sizing:border-box;height:100%;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
@@ -270,7 +271,7 @@ Object.assign(M,{foudre:['Orage céleste','Volt',100,90,5,'par'],sabre:['Sabre a
 const ATK={Fée:['eclat','lune'],Dragon:['griffe','colere'],Mécha:['rouage','canon'],Psy:['mental','psyko'],Toxic:['acide','toxine'],Feu:['braise','brasier'],Eau:['jet','vague'],Plante:['feuille','ronce'],Roche:['roc','nova'],Volt:['arc','nova'],Givre:['gel','blizz'],Vol:['bec','nova'],Normal:['bec','nova']};
 for(const[id,nom,ty,f,,,,,,evo,niv]of NEW){const mv=['choc','cri',...ATK[ty]],v=+f*3;S[id]=[nom,ty,48+v,50,60-v,44+v,mv,evo&&id+'2',+niv];if(evo)S[id+'2']=[evo,ty,74+v,74,82-v,62+v,mv]}
 S.orazur=['Orazur','Volt',90,85,70,95,['choc','onde','arc','foudre']];S.pyrasabre=['Pyrasabre','Feu',85,100,70,85,['choc','cri','braise','sabre']];S.narvalis=['Narvalis','Eau',105,80,90,65,['choc','cri','jet','maree']];
-const VERSION_JEU='Version 41 · Lumball';
+const VERSION_JEU='Version 42 · Duel';
 const NATURES=[['Fougueux',1,2],['Téméraire',1,2],['Bagarreur',1,2],['Brutal',1,3],['Têtu',1,3],['Massif',1,3],['Paisible',2,1],['Prudent',2,1],['Docile',2,1],['Placide',2,3],['Robuste',2,3],['Pantouflard',2,3],['Timide',3,1],['Vif',3,1],['Craintif',3,1],['Fonceur',3,2],['Pressé',3,2],['Espiègle',3,2],['Sérieux',0,0],['Calme',0,0],['Rêveur',0,0]];
 const stat=(m,i)=>{const b=Math.floor(S[m.s][2+i]*m.l/50)+(i?5:m.l+10);const n=NATURES[m.nat];if(!i||!n)return b;return n[1]==i?Math.floor(b*1.1):n[2]==i?Math.floor(b*.9):b};
 const learn=l=>[1,1,7,16,28].filter(v=>v<=l).length;
@@ -1921,13 +1922,14 @@ async function useItem(k){if(CLES[k])return utiliserCle(k);
 /* bagPick : voir Sac rangé par poches */
 const load=i=>{try{return JSON.parse(localStorage.getItem('lumi'+i))}catch(e){return null}};
 async function pause(){
- held=null;const o=['Équipe','Sac','Carnet','Carte','Missions','Succès','Dresseur','Sauver','Options','Titre',...(has('orazur')?['Vol']:[]),...(here().enigme?['Recommencer']:[])],ic={Équipe:P.team[0]?sk(P.team[0]):'m_sac',Sac:'m_sac',Carnet:'m_carnet',Carte:'m_carte',Missions:'m_missions','Succès':'m_succes',Dresseur:'m_dresseur',Sauver:'m_sauver',Options:'m_options',Titre:'m_titre',Vol:'orazur',Recommencer:'m_carte'},L=o[await menuPause(o,o.map(x=>ic[x]))]||'';
+ held=null;const o=['Équipe','Sac','Carnet','Carte','Missions','Succès','Dresseur','Multijoueur','Sauver','Options','Titre',...(has('orazur')?['Vol']:[]),...(here().enigme?['Recommencer']:[])],ic={Équipe:P.team[0]?sk(P.team[0]):'m_sac',Sac:'m_sac',Carnet:'m_carnet',Carte:'m_carte',Missions:'m_missions','Succès':'m_succes',Dresseur:'m_dresseur',Multijoueur:'m_duel',Sauver:'m_sauver',Options:'m_options',Titre:'m_titre',Vol:'orazur',Recommencer:'m_carte'},L=o[await menuPause(o,o.map(x=>ic[x]))]||'';
  if(L=='Équipe'&&P.team.length)await equipe();
  if(L=='Sac'){const k=await bagPick();if(k){if(PRISMES.has(k))await say('À utiliser en combat sauvage.');else if(k=='chroma')await say(IDESC.chroma);else await useItem(k)}}
  if(L=='Carnet')await carnet();
  if(L=='Carte')await voirCarte();
  if(L=='Missions')await missions();
  if(L=='Succès')await succes();
+ if(L=='Multijoueur')await multijoueur();
  if(L=='Recommencer')await recommencer();
  if(L=='Dresseur')await new Promise(r=>ui={carteD:1,r});
  if(L=='Sauver'){try{localStorage.setItem('lumi'+slot,JSON.stringify(P));await say(`Partie sauvée dans l’emplacement ${slot+1}.`)}catch(e){await say('Sauvegarde impossible sur cet appareil.')}}
@@ -2879,7 +2881,7 @@ const ROLES_T=[['Habitante','Resident','Vecina'],['Habitant','Resident','Vecino'
 
 /* ===== Langues : français, anglais, espagnol ===== */
 DICO.push(['19 décors de combat extérieurs et de grottes : prairie, forêt, neige, désert, canyon, volcan, plage, mer, marais…','19 outdoor and cave battle backdrops: meadow, forest, snow, desert, canyon, volcano, beach, sea, swamp…','19 escenarios de combate exteriores y de cuevas: pradera, bosque, nieve, desierto, cañón, volcán, playa, mar, pantano…'],['Le ciel des combats suit l’heure : matin, jour, coucher de soleil et nuit étoilée.','Battle skies follow the time: morning, day, sunset and starry night.','El cielo de los combates sigue la hora: mañana, día, atardecer y noche estrellada.']);
-DICO.push(['Lumball : Lumball (jusqu’au niveau 25), Lumball-R (26 à 51), Lumball-S (52 et plus) et Lumball-L pour les légendaires et fabuleux. Les anciens Super et Hyper Prisme deviennent les Lumball-R et S.','Lumballs: Lumball (up to level 25), Lumball-R (26–51), Lumball-S (52+) and Lumball-L for legendaries and mythicals. Old Super and Hyper Prisms become Lumball-R and S.','Lumball: Lumball (hasta nivel 25), Lumball-R (26–51), Lumball-S (52+) y Lumball-L para legendarios y míticos. Los antiguos Súper e Hiperprisma pasan a ser Lumball-R y S.'],['Nouvelle carte de la région illustrée : île, biomes, montagnes, volcan, forêts, routes et villes.','New illustrated region map: island, biomes, mountains, volcano, forests, roads and towns.','Nuevo mapa ilustrado de la región: isla, biomas, montañas, volcán, bosques, rutas y ciudades.'],['Console personnalisable (bouton 🎨) : coque, contour de l’écran, couleurs, taille et forme des touches.','Customizable console (🎨 button): shell, screen border, button colours, size and shape.','Consola personalizable (botón 🎨): carcasa, borde, colores, tamaño y forma de botones.'],['Touches plus compactes, relief sur l’écran et sur les Lumibêtes.','More compact buttons, depth on the screen and the Lumibêtes.','Botones más compactos, relieve en la pantalla y los Lumibêtes.'],['8 badges dessinés, montrés après chaque victoire d’arène et dans la carte de dresseur.','8 drawn badges, shown after each gym win and on the trainer card.','8 medallas dibujadas, mostradas tras cada victoria y en la ficha.'],['Effets d’attaque renforcés : impact pour toutes, grand effet par type pour les attaques puissantes.','Stronger move effects: impact for all, big type effect for powerful moves.','Efectos de ataque mejorados: impacto para todos y gran efecto por tipo en los potentes.'],['Bâtiments propres à chaque ville : chalets, adobe, basalte, colombages, maisons blanches, pierre, marbre.','Buildings for each town: chalets, adobe, basalt, half-timber, white houses, stone, marble.','Edificios propios de cada ciudad: cabañas, adobe, basalto, entramado, casas blancas, piedra, mármol.'],['Boutique par rayons : 10 nouveaux objets (Super et Hyper Prisme, Potion Max, Élixir, soins de statut, Repousse) et 13 nouvelles attaques en CT.','Shop by aisles: 10 new items (Super/Hyper Prism, Max Potion, Elixir, status cures, Repel) and 13 new moves as TMs.','Tienda por secciones: 10 objetos nuevos (Súper/Hiperprisma, Poción máxima, Elixir, curas, Repelente) y 13 ataques nuevos en MT.'],['Choix de la langue : français, anglais ou espagnol (Options ou au lancement). Interface traduite ; les dialogues de l’histoire arrivent à la prochaine mise à jour.','Language choice: French, English or Spanish (Options or at launch). Interface translated; story dialogues come in the next update.','Elección de idioma: francés, inglés o español (Opciones o al iniciar). Interfaz traducida; los diálogos llegan en la próxima actualización.'],['Filles et garçons cohérents : dessin sur la carte et portrait suivent le personnage.','Girls and boys consistent: map sprite and portrait match the character.','Chicas y chicos coherentes: el sprite y el retrato coinciden con el personaje.'],['Une rue sépare maintenant chaque Centre de soin de la maison voisine.','A street now separates each Healing Center from the house next door.','Ahora una calle separa cada Centro de curación de la casa vecina.'],['Les arènes ne sont plus collées aux Centres de soin : elles sont désormais au bout de la rue principale, dans 7 villes.','Gyms are no longer stuck to Healing Centers: they now stand at the end of the main street, in 7 towns.','Los gimnasios ya no están pegados a los Centros: ahora están al final de la calle principal, en 7 ciudades.'],['Puissance','Power','Potencia'],['Précision','Accuracy','Precisión'],['Que doit faire','What will','¿Qué hará'],['COMMUN','COMMON','COMÚN'],['Quand l’aurore illumine le ciel…','When the aurora lights up the sky…','Cuando la aurora ilumina el cielo…'],['…les Lumibêtes s’éveillent.','…the Lumibêtes awaken.','…los Lumibêtes despiertan.'],
+DICO.push(['Multijoueur (menu Pause) : combat en direct contre un ami avec un code de salon, ou combat contre son code d’équipe.','Multiplayer (Pause menu): live battle against a friend with a room code, or fight their team code.','Multijugador (menú Pausa): combate en directo contra un amigo con un código de sala, o contra su código de equipo.'],['Règle Compétition : niveau 80, forme finale et meilleures attaques pour tous.','Competition rule: level 80, fully evolved, best moves for everyone.','Regla de competición: nivel 80, evolucionados y mejores ataques para todos.'],['Lumball : Lumball (jusqu’au niveau 25), Lumball-R (26 à 51), Lumball-S (52 et plus) et Lumball-L pour les légendaires et fabuleux. Les anciens Super et Hyper Prisme deviennent les Lumball-R et S.','Lumballs: Lumball (up to level 25), Lumball-R (26–51), Lumball-S (52+) and Lumball-L for legendaries and mythicals. Old Super and Hyper Prisms become Lumball-R and S.','Lumball: Lumball (hasta nivel 25), Lumball-R (26–51), Lumball-S (52+) y Lumball-L para legendarios y míticos. Los antiguos Súper e Hiperprisma pasan a ser Lumball-R y S.'],['Nouvelle carte de la région illustrée : île, biomes, montagnes, volcan, forêts, routes et villes.','New illustrated region map: island, biomes, mountains, volcano, forests, roads and towns.','Nuevo mapa ilustrado de la región: isla, biomas, montañas, volcán, bosques, rutas y ciudades.'],['Console personnalisable (bouton 🎨) : coque, contour de l’écran, couleurs, taille et forme des touches.','Customizable console (🎨 button): shell, screen border, button colours, size and shape.','Consola personalizable (botón 🎨): carcasa, borde, colores, tamaño y forma de botones.'],['Touches plus compactes, relief sur l’écran et sur les Lumibêtes.','More compact buttons, depth on the screen and the Lumibêtes.','Botones más compactos, relieve en la pantalla y los Lumibêtes.'],['8 badges dessinés, montrés après chaque victoire d’arène et dans la carte de dresseur.','8 drawn badges, shown after each gym win and on the trainer card.','8 medallas dibujadas, mostradas tras cada victoria y en la ficha.'],['Effets d’attaque renforcés : impact pour toutes, grand effet par type pour les attaques puissantes.','Stronger move effects: impact for all, big type effect for powerful moves.','Efectos de ataque mejorados: impacto para todos y gran efecto por tipo en los potentes.'],['Bâtiments propres à chaque ville : chalets, adobe, basalte, colombages, maisons blanches, pierre, marbre.','Buildings for each town: chalets, adobe, basalt, half-timber, white houses, stone, marble.','Edificios propios de cada ciudad: cabañas, adobe, basalto, entramado, casas blancas, piedra, mármol.'],['Boutique par rayons : 10 nouveaux objets (Super et Hyper Prisme, Potion Max, Élixir, soins de statut, Repousse) et 13 nouvelles attaques en CT.','Shop by aisles: 10 new items (Super/Hyper Prism, Max Potion, Elixir, status cures, Repel) and 13 new moves as TMs.','Tienda por secciones: 10 objetos nuevos (Súper/Hiperprisma, Poción máxima, Elixir, curas, Repelente) y 13 ataques nuevos en MT.'],['Choix de la langue : français, anglais ou espagnol (Options ou au lancement). Interface traduite ; les dialogues de l’histoire arrivent à la prochaine mise à jour.','Language choice: French, English or Spanish (Options or at launch). Interface translated; story dialogues come in the next update.','Elección de idioma: francés, inglés o español (Opciones o al iniciar). Interfaz traducida; los diálogos llegan en la próxima actualización.'],['Filles et garçons cohérents : dessin sur la carte et portrait suivent le personnage.','Girls and boys consistent: map sprite and portrait match the character.','Chicas y chicos coherentes: el sprite y el retrato coinciden con el personaje.'],['Une rue sépare maintenant chaque Centre de soin de la maison voisine.','A street now separates each Healing Center from the house next door.','Ahora una calle separa cada Centro de curación de la casa vecina.'],['Les arènes ne sont plus collées aux Centres de soin : elles sont désormais au bout de la rue principale, dans 7 villes.','Gyms are no longer stuck to Healing Centers: they now stand at the end of the main street, in 7 towns.','Los gimnasios ya no están pegados a los Centros: ahora están al final de la calle principal, en 7 ciudades.'],['Puissance','Power','Potencia'],['Précision','Accuracy','Precisión'],['Que doit faire','What will','¿Qué hará'],['COMMUN','COMMON','COMÚN'],['Quand l’aurore illumine le ciel…','When the aurora lights up the sky…','Cuando la aurora ilumina el cielo…'],['…les Lumibêtes s’éveillent.','…the Lumibêtes awaken.','…los Lumibêtes despiertan.'],
  ['Il pleut à verse !','It’s pouring with rain!','¡Llueve a cántaros!'],['Il grêle à gros grêlons !','Big hailstones are falling!','¡Graniza con fuerza!'],['Une tempête de sable fait rage !','A sandstorm is raging!','¡Arrecia una tormenta de arena!'],['Le soleil brille intensément !','The sunlight is harsh!','¡El sol brilla con fuerza!'],
  ['Animation d’introduction avant l’écran titre.','Intro animation before the title screen.','Animación de introducción antes del título.'],['Nouveautés affichées au lancement.','What’s new shown at launch.','Novedades al iniciar.'],['Menu agrandi et plus lisible.','Bigger, clearer menu.','Menú más grande y claro.'],['Options : apparence des boîtes (fond, contour, style, écriture).','Options: box style (background, border, shape, font).','Opciones: estilo de cuadros (fondo, borde, forma, letra).'],['Argent et objets gagnés en rouge dans les dialogues.','Money and items won shown in red in dialogues.','Dinero y objetos ganados en rojo en los diálogos.'],['Aperçu de la nouvelle attaque avant d’en oublier une.','Preview of the new move before forgetting one.','Vista previa del nuevo ataque antes de olvidar uno.']);
 MODELES.push(['Garder les 4 attaques actuelles et ne pas apprendre {}.','Keep the current 4 moves and don’t learn {}.','Conservar los 4 ataques y no aprender {}.']);
@@ -2945,7 +2947,7 @@ function pauseTouche(k){const u=ui,n=u.o.length;
  if(k=='left'||k=='right'){u.i=(u.i^1)<n?u.i^1:u.i;sfx('bip')}
  if(k=='up'){u.i=u.i>=2?u.i-2:u.i;sfx('bip')}if(k=='down'){u.i=u.i+2<n?u.i+2:u.i;sfx('bip')}
  if(k=='a'){sfx('ok');ui=null;u.r(u.i)}if(k=='b'||k=='start'){ui=null;u.r(-1)}}
-function pausePanel(t){const u=ui,n=u.o.length,rows=Math.ceil(n/2),x0=50,y0=4,w=186,ch=18,h=38+rows*(ch+3)+4;
+function pausePanel(t){const u=ui,n=u.o.length,rows=Math.ceil(n/2),x0=50,y0=4,w=186,ch=rows>6?13:rows>5?15:18,h=38+rows*(ch+3)+4;
  X.globalAlpha=.35;R(0,0,240,160,'#101828');X.globalAlpha=1;box(x0,y0,w,h);
  R(x0+4,y0+4,w-8,24,'#00000010');T(P?.name||'Dresseur',x0+9,y0+7,'#c4527a',9);
  const bad=['boss','boss2','boss3','boss4','boss5','boss6','boss7','boss8'].filter(k=>P?.flags?.[k]).length,cap=P?Object.values(P.dex||{}).filter(v=>v==2).length:0;
@@ -2955,7 +2957,7 @@ function pausePanel(t){const u=ui,n=u.o.length,rows=Math.ceil(n/2),x0=50,y0=4,w=
   pill(cx,cy+b,cw,ch,sel?'#ffe9a8':'#ffffffa8',5);pillS(cx+.5,cy+b+.5,cw-1,ch-1,sel?'#c4527a':'#9aaccc',5);
   const c=u.ic&&u.ic[i],im=c&&(ICON[c]||spr(c));if(im)X.drawImage(im,cx+4,cy+b+2,14,14);T(o,cx+22,cy+b+5,sel?'#a03060':'#2a3150',8)})}
 /* --- Nouveautés --- */
-const NOTES=[['Version 41 · Lumball',['Lumball : Lumball (jusqu’au niveau 25), Lumball-R (26 à 51), Lumball-S (52 et plus) et Lumball-L pour les légendaires et fabuleux. Les anciens Super et Hyper Prisme deviennent les Lumball-R et S.','Nouvelle carte de la région illustrée : île, biomes, montagnes, volcan, forêts, routes et villes.']],['Version 40 · Horizons',['19 décors de combat extérieurs et de grottes : prairie, forêt, neige, désert, canyon, volcan, plage, mer, marais…','Le ciel des combats suit l’heure : matin, jour, coucher de soleil et nuit étoilée.']],['Version 39 · Console',['Console personnalisable (bouton 🎨) : coque, contour de l’écran, couleurs, taille et forme des touches.','Touches plus compactes, relief sur l’écran et sur les Lumibêtes.','8 badges dessinés, montrés après chaque victoire d’arène et dans la carte de dresseur.','Effets d’attaque renforcés : impact pour toutes, grand effet par type pour les attaques puissantes.','Bâtiments propres à chaque ville : chalets, adobe, basalte, colombages, maisons blanches, pierre, marbre.','Boutique par rayons : 10 nouveaux objets (Super et Hyper Prisme, Potion Max, Élixir, soins de statut, Repousse) et 13 nouvelles attaques en CT.']],['Version 38 · Langues',['Choix de la langue : français, anglais ou espagnol (Options ou au lancement). Interface traduite ; les dialogues de l’histoire arrivent à la prochaine mise à jour.','Filles et garçons cohérents : dessin sur la carte et portrait suivent le personnage.','Une rue sépare maintenant chaque Centre de soin de la maison voisine.']],['Version 37 · Arènes',['Les arènes ne sont plus collées aux Centres de soin : elles sont désormais au bout de la rue principale, dans 7 villes.']],['Version 36 · Ouverture',['Animation d’introduction avant l’écran titre.','Nouveautés affichées au lancement.','Menu agrandi et plus lisible.','Options : apparence des boîtes (fond, contour, style, écriture).','Argent et objets gagnés en rouge dans les dialogues.','Aperçu de la nouvelle attaque avant d’en oublier une.']],
+const NOTES=[['Version 42 · Duel',['Multijoueur (menu Pause) : combat en direct contre un ami avec un code de salon, ou combat contre son code d’équipe.','Règle Compétition : niveau 80, forme finale et meilleures attaques pour tous.']],['Version 41 · Lumball',['Lumball : Lumball (jusqu’au niveau 25), Lumball-R (26 à 51), Lumball-S (52 et plus) et Lumball-L pour les légendaires et fabuleux. Les anciens Super et Hyper Prisme deviennent les Lumball-R et S.','Nouvelle carte de la région illustrée : île, biomes, montagnes, volcan, forêts, routes et villes.']],['Version 40 · Horizons',['19 décors de combat extérieurs et de grottes : prairie, forêt, neige, désert, canyon, volcan, plage, mer, marais…','Le ciel des combats suit l’heure : matin, jour, coucher de soleil et nuit étoilée.']],['Version 39 · Console',['Console personnalisable (bouton 🎨) : coque, contour de l’écran, couleurs, taille et forme des touches.','Touches plus compactes, relief sur l’écran et sur les Lumibêtes.','8 badges dessinés, montrés après chaque victoire d’arène et dans la carte de dresseur.','Effets d’attaque renforcés : impact pour toutes, grand effet par type pour les attaques puissantes.','Bâtiments propres à chaque ville : chalets, adobe, basalte, colombages, maisons blanches, pierre, marbre.','Boutique par rayons : 10 nouveaux objets (Super et Hyper Prisme, Potion Max, Élixir, soins de statut, Repousse) et 13 nouvelles attaques en CT.']],['Version 38 · Langues',['Choix de la langue : français, anglais ou espagnol (Options ou au lancement). Interface traduite ; les dialogues de l’histoire arrivent à la prochaine mise à jour.','Filles et garçons cohérents : dessin sur la carte et portrait suivent le personnage.','Une rue sépare maintenant chaque Centre de soin de la maison voisine.']],['Version 37 · Arènes',['Les arènes ne sont plus collées aux Centres de soin : elles sont désormais au bout de la rue principale, dans 7 villes.']],['Version 36 · Ouverture',['Animation d’introduction avant l’écran titre.','Nouveautés affichées au lancement.','Menu agrandi et plus lisible.','Options : apparence des boîtes (fond, contour, style, écriture).','Argent et objets gagnés en rouge dans les dialogues.','Aperçu de la nouvelle attaque avant d’en oublier une.']],
  ['Versions 32 à 35',['Héros, Maman, Team Obscura, Champions et Conseil des 4 redessinés.','Habitants de la carte redessinés, avec 4 directions et marche.','Décors de combat animés pour les arènes, la Ligue, Obscura et la Tour.']],
  ['Versions 30 et 31',['Les 152 Lumibêtes illustrées, portraits dans les dialogues.']]];
 function notesMaj(t){box(8,6,224,148);T('Nouveautés',16,12,'#c4527a',10);T(VERSION_JEU,100,14,'#556',7);let y=28;
@@ -3366,6 +3368,206 @@ carte=function(v,t){const by=n=>CARTE.find(c=>c.id==n),bl=(t/300|0)%2;
  wrap(poi(s.id).join(' · '),46).slice(0,2).forEach((l,j)=>T(l,8,135+j*9,'#444',7));
  T(has('orazur')&&VOL[s.id]&&connu(s.id)?'A : voler ici   B : fermer':'◀ ▶ parcourir   B : fermer',140,151,'#789',6)};
 DICO.push(['Ville','Town','Ciudad'],['Route','Route','Ruta'],['Grotte','Cave','Cueva'],['Mer','Sea','Mar'],['Ligue','League','Liga'],['◀ ▶ parcourir   B : fermer','◀ ▶ browse   B: close','◀ ▶ recorrer   B: cerrar'],['A : voler ici   B : fermer','A: fly here   B: close','A: volar aquí   B: cerrar'],['Pas encore visité.','Not visited yet.','Aún no visitado.'],['Rien de particulier.','Nothing special.','Nada especial.'],['Présence légendaire…','Legendary presence…','Presencia legendaria…']);
+for(const[f,e,s]of DICO)if(!T_MAP.has(f))T_MAP.set(f,[e,s]);
+
+
+/* ===== Multijoueur : Règle Compétition, code d'équipe, duel en direct (v42) ===== */
+const COMP={lv:80,proto:1};
+/* -- Règle Compétition : niveau 80, forme finale, 4 meilleures attaques -- */
+function finaleDe(s){let k=s,g=0;while(S[k][7]&&S[S[k][7]]&&g++<6)k=S[k][7];return k}
+function scoreAtk(s,a){const[,ty,pw,acc,,fx]=M[a];if(!pw)return fx?42:12;return pw*(acc||100)/100*(ty==S[s][1]?1.5:1)}
+function meilleuresAttaques(s){const l=[...new Set(S[s][6].slice(0,learn(COMP.lv)))].filter(a=>M[a]),pris=[];
+ while(pris.length<4&&pris.length<l.length){let b=null,bs=-1;for(const a of l){if(pris.includes(a))continue;let sc=scoreAtk(s,a);if(M[a][2]&&pris.some(p=>M[p][2]&&M[p][1]==M[a][1]))sc*=.7;if(sc>bs){bs=sc;b=a}}pris.push(b)}
+ return pris.map(a=>[a,M[a][4]])}
+function compet(s){const f=finaleDe(s),m={s:f,l:COMP.lv,nat:18,xp:0,st:'',mv:meilleuresAttaques(f),hold:null};m.hp=stat(m,0);return m}
+const especesCompet=()=>[...new Set(Object.keys(S).filter(k=>P.dex[k]==2).map(finaleDe))];
+async function choisirEquipeCompet(){const dispo=especesCompet();
+ if(dispo.length<3){await say('Il te faut au moins 3 espèces capturées dans ton Carnet pour la compétition.');return null}
+ let sel=(P.compet||[]).filter(k=>dispo.includes(k)).slice(0,6),p=0;
+ for(;;){const page=dispo.slice(p,p+6),ex=[];if(dispo.length>6)ex.push('Page suivante');ex.push(`Valider (${sel.length}/6)`);
+  const i=await menu([...page.map(k=>(sel.includes(k)?'✔ ':'· ')+S[k][0]+(LEGS.includes(k)?' ★':'')),...ex],68,4,168,'Équipe compétition',[...page,...ex.map(()=>null)]);
+  if(i<0)return null;
+  if(i<page.length){const k=page[i];if(sel.includes(k))sel=sel.filter(x=>x!=k);else if(sel.length>=6)await say('Ton équipe est déjà complète : 6 Lumibêtes.');else if(LEGS.includes(k)&&sel.some(x=>LEGS.includes(x)))await say('Un seul légendaire ou fabuleux par équipe.');else{sel.push(k);cri(k)}continue}
+  if(ex[i-page.length]=='Page suivante'){p=p+6>=dispo.length?0:p+6;continue}
+  if(sel.length<3){await say('Choisis au moins 3 Lumibêtes.');continue}
+  P.compet=sel;await say('Équipe enregistrée ! Tous passent au niveau 80, sous leur forme finale, avec leurs meilleures attaques.');return sel}}
+async function voirEquipeCompet(l){const eq=l.map(compet);await new Promise(r=>ui={fiche:eq[0],liste:eq,idx:0,r})}
+async function equipePrete(){if(P.compet&&P.compet.length>=3&&P.compet.every(k=>S[k]))return P.compet;return choisirEquipeCompet()}
+/* -- Code d'équipe -- */
+const B32='0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+const hashTxt=t=>{let h=7;for(const c of t)h=(h*31+c.charCodeAt(0))%1024;return h};
+const nomCode=n=>(n||'').normalize('NFD').replace(/[^A-Za-z0-9]/g,'').toUpperCase().slice(0,10);
+function codeEquipe(sel,nom){const ks=Object.keys(S);let c='';for(const k of sel){const i=ks.indexOf(k);c+=B32[i>>5]+B32[i&31]}const h=hashTxt(c);c+=B32[h>>5]+B32[h&31];const n=nomCode(nom);return 'LUMI-'+c+(n?'-'+n:'')}
+function lireCode(t){const q=(t||'').toUpperCase().replace(/\s+/g,'').split('-');if(q.length<2||!/^LUM[I1]$/.test(q[0]))return null;
+ const c=q[1].replace(/O/g,'0').replace(/[IL]/g,'1'),n=(q[2]||'').slice(0,10);if(!/^[0-9A-Z]+$/.test(c)||c.length%2||c.length<8||c.length>14)return null;
+ const body=c.slice(0,-2),h=hashTxt(body);if(B32[h>>5]+B32[h&31]!=c.slice(-2))return null;const ks=Object.keys(S),eq=[];
+ for(let i=0;i<body.length;i+=2){const x=B32.indexOf(body[i]),y=B32.indexOf(body[i+1]),k=ks[x*32+y];if(x<0||y<0||!k)return null;eq.push(finaleDe(k))}
+ return{eq,nom:n}}
+/* -- Fenêtre HTML (salon, saisie de code) -- */
+function fenetre(o){const w=document.createElement('div');w.className='lumi-fen';
+ w.style.cssText='position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#0b1020cc;z-index:20;padding:16px;font-family:system-ui,sans-serif';
+ const c=document.createElement('div');c.style.cssText='background:#f6f3ff;border:4px solid #8fb4e8;border-radius:16px;box-shadow:0 0 0 4px #26304a;padding:18px;max-width:340px;width:100%;text-align:center;color:#26304a';
+ const h=document.createElement('div');h.textContent=tl(o.titre||'');h.style.cssText='font:bold 20px system-ui;color:#c4527a;margin-bottom:8px';
+ const p=document.createElement('div');p.textContent=tl(o.texte||'');p.style.cssText='font:15px system-ui;margin:6px 0 10px;white-space:pre-line';
+ c.append(h,p);let code=null,inp=null;
+ if(o.code){code=document.createElement('div');code.textContent=o.code;code.style.cssText='font:bold 34px monospace;letter-spacing:4px;background:#fff;border:3px dashed #c4527a;border-radius:12px;padding:10px;margin:6px 0 12px;user-select:all;-webkit-user-select:all;word-break:break-all';c.append(code)}
+ if(o.champ){inp=document.createElement('input');inp.placeholder=tl(o.champ);inp.autocomplete='off';inp.spellcheck=false;inp.setAttribute('autocapitalize','characters');inp.style.cssText='font:bold 22px monospace;padding:10px;width:100%;box-sizing:border-box;text-align:center;border-radius:10px;border:3px solid #8fb4e8;text-transform:uppercase;user-select:text;-webkit-user-select:text;margin-bottom:12px';c.append(inp);setTimeout(()=>inp.focus(),80)}
+ const bt=document.createElement('div');bt.style.cssText='display:flex;gap:8px;justify-content:center;flex-wrap:wrap';c.append(bt);w.append(c);
+ for(const ev of['keydown','keyup','keypress'])w.addEventListener(ev,e=>e.stopPropagation());
+ let fin;const pr=new Promise(r=>fin=r),api={pr,ferme:false,texte:t=>{p.textContent=tl(t)},code:t=>{if(code)code.textContent=t},fermer(v){if(api.ferme)return;api.ferme=true;w.remove();fin(v)}};
+ (o.boutons||[]).forEach(([lb,f],i)=>{const b=document.createElement('button');b.textContent=tl(lb);b.style.cssText='font:bold 16px system-ui;padding:10px 16px;border-radius:10px;border:3px solid #26304a;background:'+(i?'#ffffff':'#ffe9a8')+';color:#26304a;min-width:96px';
+  b.onpointerdown=async e=>{e.preventDefault();e.stopPropagation();sfx('bip');const v=f?await f(inp?inp.value:''):i;if(v!==undefined&&v!==false)api.fermer({i,v,val:inp?inp.value:''})};bt.append(b)});
+ if(inp)inp.onkeydown=e=>{e.stopPropagation();if(e.key=='Enter')bt.firstChild?.dispatchEvent(new PointerEvent('pointerdown'))};
+ document.body.append(w);return api}
+async function partager(t){try{if(navigator.share){await navigator.share({text:t});return 'Partagé !'}}catch(e){}
+ try{await navigator.clipboard.writeText(t);return 'Copié !'}catch(e){}return 'Copie impossible : recopie le code à la main.'}
+/* -- Liaison réseau : PeerJS (internet) ou BroadcastChannel (test local) -- */
+function lienDe(){const L={q:[],w:[],fini:false,envoi:null,fermer:()=>{},
+ envoyer(o){try{L.envoi&&L.envoi(o)}catch(e){}},
+ recu(o){if(o&&o.t=='quit'){L.coupe();return}const i=L.w.findIndex(w=>w.f(o));if(i>=0)L.w.splice(i,1)[0].r(o);else L.q.push(o)},
+ attendre(f){const i=L.q.findIndex(f);if(i>=0)return Promise.resolve(L.q.splice(i,1)[0]);if(L.fini)return Promise.resolve({t:'fin'});return new Promise(r=>L.w.push({f,r}))},
+ coupe(){if(L.fini)return;L.fini=true;for(const w of L.w.splice(0))w.r({t:'fin'})}};return L}
+const NET_LOCAL=()=>{try{return localStorage.getItem('lumi_net')=='local'}catch(e){return false}};
+async function chargerReseau(){if(NET_LOCAL()||window.Peer)return true;
+ for(const u of['https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js','https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js']){
+  try{await new Promise((ok,ko)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=ko;document.head.append(s);setTimeout(ko,12000)});if(window.Peer)return true}catch(e){}}
+ return false}
+const ID_SALON=c=>'lumibetes-ksimba-v'+COMP.proto+'-'+c.toLowerCase();
+const codeSalon=()=>{const a='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let c='';for(let i=0;i<4;i++)c+=a[Math.random()*a.length|0];return c};
+function brancherPeer(L,c,peer){L.envoi=o=>c.send(o);c.on('data',d=>L.recu(d));c.on('close',()=>L.coupe());c.on('error',()=>L.coupe());peer.on('disconnected',()=>{try{peer.reconnect()}catch(e){}});L.fermer=()=>{try{c.send({t:'quit'})}catch(e){}setTimeout(()=>{try{c.close();peer.destroy()}catch(e){}},300)};return L}
+/* hôte : crée le salon et attend un invité ; renvoie {code,pret:Promise<L>,annuler} */
+async function creerSalon(){for(let essai=0;essai<4;essai++){const code=codeSalon(),L=lienDe();
+ if(NET_LOCAL()){const ch=new BroadcastChannel('lumi-'+code);let ok;const pret=new Promise(r=>ok=r);L.envoi=o=>ch.postMessage({de:'h',o});ch.onmessage=e=>{if(e.data.de=='g'){if(e.data.o.t=='hello')ok(L);L.recu(e.data.o)}};L.fermer=()=>{try{ch.postMessage({de:'h',o:{t:'quit'}})}catch(e){}setTimeout(()=>ch.close(),300)};return{code,pret,annuler:()=>ch.close()}}
+ const peer=new Peer(ID_SALON(code));const r=await new Promise(res=>{peer.on('open',()=>res('ok'));peer.on('error',e=>res(e.type||'err'));setTimeout(()=>res('delai'),15000)});
+ if(r=='unavailable-id'){peer.destroy();continue}if(r!='ok'){try{peer.destroy()}catch(e){}return{erreur:r}}
+ const pret=new Promise(res=>peer.on('connection',c=>{c.on('open',()=>res(brancherPeer(L,c,peer)))}));
+ return{code,pret,annuler:()=>{try{peer.destroy()}catch(e){}}}}
+ return{erreur:'occupe'}}
+/* invité : rejoint un salon */
+async function rejoindreSalon(code){const L=lienDe();code=code.toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length!=4)return{erreur:'code'};
+ if(NET_LOCAL()){const ch=new BroadcastChannel('lumi-'+code);L.envoi=o=>ch.postMessage({de:'g',o});ch.onmessage=e=>{if(e.data.de=='h')L.recu(e.data.o)};L.fermer=()=>{try{ch.postMessage({de:'g',o:{t:'quit'}})}catch(e){}setTimeout(()=>ch.close(),300)};return{L}}
+ const peer=new Peer();const r=await new Promise(res=>{peer.on('open',()=>res('ok'));peer.on('error',e=>res(e.type||'err'));setTimeout(()=>res('delai'),15000)});if(r!='ok'){try{peer.destroy()}catch(e){}return{erreur:r}}
+ const c=peer.connect(ID_SALON(code),{reliable:true});
+ const r2=await new Promise(res=>{c.on('open',()=>res('ok'));peer.on('error',e=>res(e.type||'err'));setTimeout(()=>res('delai'),15000)});
+ if(r2!='ok'){try{peer.destroy()}catch(e){}return{erreur:r2=='peer-unavailable'?'introuvable':r2}}
+ return{L:brancherPeer(L,c,peer)}}
+const ERR_NET={introuvable:'Aucun salon avec ce code. Vérifie le code avec ton ami.',code:'Le code d’un salon a 4 caractères.',delai:'La connexion met trop de temps. Vérifie internet et réessaie.','network':'Pas de connexion internet.','browser-incompatible':'Ce navigateur ne permet pas le combat en direct.',occupe:'Impossible de créer un salon pour le moment. Réessaie.'};
+/* -- Hasard commun aux deux appareils pendant un duel -- */
+let RNG_DUEL=null,DESSIN=0,ATTENTE=null;const _hasard=Math.random.bind(Math);
+Math.random=function(){return RNG_DUEL&&!DESSIN?RNG_DUEL():_hasard()};
+loop=(L0=>function(t){DESSIN=1;try{L0(t)}finally{DESSIN=0}
+ if(ATTENTE){const w=Math.min(200,ATTENTE.length*5+24),x=236-w,y=4+Math.sin(t/300)*1.5;pill(x,y,w,16,'#26304ae0',6);T(ATTENTE,x+10,y+4,'#fff',7);T('.'.repeat((t/300|0)%4),x+w-14,y+4,'#ffe37a',7)}})(loop);
+const graine=()=>(Math.random()*4294967296)>>>0;
+function rngDe(seed){let s=seed>>>0;return()=>{s=(s+0x6D2B79F5)|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const EMPREINTE=(()=>{let h=0;const t=JSON.stringify([Object.keys(S),Object.keys(M).map(k=>M[k].slice(1,6))]);for(let i=0;i<t.length;i++)h=(h*33+t.charCodeAt(i))>>>0;return h})();
+const sommeDuel=(a,b)=>[...a,...b].map(m=>m.hp+(m.st||'')+m.mv.map(x=>x[1]).join('')).join('|');
+async function attendreMsg(L,f,nom){ATTENTE=tl('En attente de')+' '+nom;let r;const p=L.attendre(f);
+ for(;;){r=await Promise.race([p,new Promise(z=>setTimeout(()=>z(null),90000))]);if(r)break;ATTENTE=null;if(await ask(nom+' ne répond pas. Quitter le combat ?')){r={t:'fin',quitte:1};break}ATTENTE=tl('En attente de')+' '+nom}
+ ATTENTE=null;return r}
+/* -- Le duel en direct : chaque appareil calcule le même combat (même hasard), seules les actions circulent -- */
+async function duelDirect(L,hote,eqH,eqG,seed,nomAdv){
+ const mien=(hote?eqH:eqG).map(compet),sien=(hote?eqG:eqH).map(compet),TH=hote?mien:sien,TG=hote?sien:mien;
+ const vrai=P.team,sac=P.bag;P.team=mien;P.bag={};const tr={name:nomAdv,gain:0,iq:0,tour:1,live:1};let res='nul';
+ try{held=null;for(let i=0;i<=40;i+=OPT().anim?2:1){wipe=i/40;await wait(20)}
+  B={me:mien[0],foe:sien[0],a:{},low:new Map(),cave:false,snow:false,t:'.',sand:false,swamp:false,tr};mode='battle';wipe=0;
+  B.meteo=null;B.trS=styleCombat(tr);B.pres=!!B.trS;B.trP=persoCombat(tr);B.moi=1;await tween('intro',900);
+  if(B.pres){await say(`${nomAdv} veut se battre !`);sfx('lancer');await tween('sortie',420);B.pres=0}
+  for(const m of sien)P.dex[m.s]||=1;
+  cri(B.foe.s);await say(`${nomAdv} envoie ${S[B.foe.s][0]} !`);sfx('lancer');await tween('sortieMe',380);B.moi=0;cri(B.me.s);await say(`À toi, ${S[B.me.s][0]} !`);
+  RNG_DUEL=rngDe(seed);
+  const actif=c=>(c=='H')==hote?B.me:B.foe;
+  for(let n=1;;n++){let act=null;
+   for(;;){const c=await menuGrille(['Attaque','Équipe','Adversaire','Abandon'],'cmd');
+    if(c==0){const i=await menuGrille(B.me.mv.map(a=>`${M[a[0]][0]} ${a[1]}/${M[a[0]][4]} ${M[a[0]][1]}`),'moves',B.me.mv);if(i<0)continue;
+     if(!B.me.mv[i][1]){if(B.me.mv.some(a=>a[1])){await say('Plus de PP !');continue}act={k:'a',m:'choc'}}else act={k:'a',m:B.me.mv[i][0]};break}
+    if(c==1){const i=await pick('Changer');if(i<0||!mien[i].hp||mien[i]==B.me)continue;act={k:'s',i};break}
+    if(c==2){await say(`Équipe de ${nomAdv} : `+sien.map(m=>S[m.s][0]+(m.hp?'':' (K.O.)')).join(', ')+'.');continue}
+    if(c==3){if(await ask('Abandonner le combat ?')){act={k:'f'};break}continue}
+    if(c<0)continue}
+   const h=sommeDuel(TH,TG);L.envoyer({t:'act',n,a:act,h});
+   const r=await attendreMsg(L,o=>o.t=='act'&&o.n==n,nomAdv);
+   if(r.t=='fin'){res=r.quitte?'quitte':'forfait';break}
+   if(r.h!==h){await say('Les deux appareils ne calculent plus le même combat. Le duel s’arrête sans résultat.');res='desync';break}
+   const aH=hote?act:r.a,aG=hote?r.a:act;
+   if(aH.k=='f'||aG.k=='f'){const moi=act.k=='f',lui=r.a.k=='f';await say(moi&&lui?'Vous abandonnez tous les deux.':moi?'Tu abandonnes le combat.':`${nomAdv} abandonne le combat !`);res=moi?'perdu':'gagne';break}
+   for(const[c,a]of[['H',aH],['G',aG]])if(a.k=='s'){const T_=c=='H'?TH:TG,m=T_[a.i];if(!m||!m.hp)continue;
+    if((c=='H')==hote){B.me=m;cri(m.s);await say(`Reviens ! En avant, ${S[m.s][0]} !`)}else{B.foe=m;B.goneFoe=false;cri(m.s);await say(`${nomAdv} envoie ${S[m.s][0]} !`)}}
+   const ord=[];if(aH.k=='a')ord.push([actif('H'),actif('G'),aH.m]);if(aG.k=='a')ord.push([actif('G'),actif('H'),aG.m]);
+   if(ord.length==2){const vh=vitesse(ord[0][0]),vg=vitesse(ord[1][0]);if(!(vh>vg||(vh==vg&&Math.random()<.5)))ord.reverse()}
+   for(const[u,v,m]of ord)if(u.hp&&v.hp&&M[m])await attack(u,v,m);
+   for(const m of[actif('H'),actif('G')])if(m.hold=='galet'&&m.hp&&m.hp<stat(m,0)){m.hp=Math.min(stat(m,0),m.hp+Math.max(1,stat(m,0)/16|0));await say(S[m.s][0]+' récupère un peu de PV grâce au Galet Calme.')}
+   for(const m of[actif('H'),actif('G')])if((m.st=='brû'||m.st=='poi')&&m.hp){m.hp=Math.max(0,m.hp-Math.max(1,stat(m,0)/(m.st=='poi'?10:12)|0));await say(S[m.s][0]+(m.st=='poi'?' souffre du poison.':' souffre de sa brûlure.'))}
+   const koMe=!B.me.hp,koFoe=!B.foe.hp;
+   if(koFoe){cri(B.foe.s,1);sfx('ko');await tween('koFoe',500);B.goneFoe=true;await say(S[B.foe.s][0]+' de '+nomAdv+' est K.O. !')}
+   if(koMe){cri(B.me.s,1);sfx('ko');await tween('koMe',500);await say(S[B.me.s][0]+' est K.O. !')}
+   const rm=mien.some(m=>m.hp),rl=sien.some(m=>m.hp);if(!rm||!rl){res=rm?'gagne':rl?'perdu':'nul';break}
+   if(koMe){let i;for(;;){i=await pick('Qui envoyer ?');if(i>=0&&mien[i].hp)break}L.envoyer({t:'rep',n,i});B.me=mien[i];cri(B.me.s);await say(`À toi, ${S[B.me.s][0]} !`)}
+   if(koFoe){const r2=await attendreMsg(L,o=>o.t=='rep'&&o.n==n,nomAdv);if(r2.t=='fin'){res=r2.quitte?'quitte':'forfait';break}B.foe=sien[r2.i];B.goneFoe=false;cri(B.foe.s);await say(`${nomAdv} envoie ${S[B.foe.s][0]} !`)}}
+  RNG_DUEL=null;ATTENTE=null;P.duels||={v:0,d:0};
+  if(res=='gagne'||res=='forfait'){P.duels.v++;jingle('victoire');await say(res=='forfait'?`${nomAdv} a quitté le combat. Victoire par forfait !`:`Tu as battu ${nomAdv} !`)}
+  else if(res=='perdu'){P.duels.d++;await say(`${nomAdv} remporte le duel. Bien joué quand même !`)}
+  else if(res=='nul')await say('Match nul !');
+ }finally{RNG_DUEL=null;ATTENTE=null;P.team=vrai;P.bag=sac;fade=1;await wait(350);mode='world';B=null;fade=0}
+ return res}
+/* -- Salon : création, attente, échange des équipes, revanche -- */
+async function duelEnDirect(){const eq=await equipePrete();if(!eq)return;
+ const c=await menu(['Créer un salon','Rejoindre un salon','Retour'],120,60,112,'Combat en direct');if(c<0||c==2)return;
+ const f0=fenetre({titre:'Combat en direct',texte:'Connexion…',boutons:[]});const okNet=await chargerReseau();f0.fermer();
+ if(!okNet)return say('Impossible de charger la connexion. Vérifie internet et réessaie.');
+ let L,hote=c==0,info;
+ if(hote){const f=fenetre({titre:'Salon',texte:'Création du salon…',boutons:[['Annuler',()=>'x']]});const s=await creerSalon();
+  if(s.erreur){f.fermer();return say(ERR_NET[s.erreur]||'La connexion a échoué. Réessaie.')}
+  f.fermer();const f2=fenetre({titre:'Salon créé',texte:'Donne ce code à ton ami.\nIl choisit « Rejoindre un salon » et le tape.',code:s.code,boutons:[['Partager',async()=>{f2.texte(await partager('Viens m’affronter dans Lumibêtes ! Code du salon : '+s.code+'  https://k-simba.github.io/Lumibetes/'));return false}],['Annuler',()=>'x']]});
+  const r=await Promise.race([s.pret.then(l=>({l})),f2.pr]);if(!r.l){s.annuler();return}L=r.l;f2.fermer();
+  const h=await L.attendre(o=>o.t=='hello');if(h.t=='fin'){L.fermer();return say('Ton ami s’est déconnecté.')}
+  if(h.p!=COMP.proto||h.e!=EMPREINTE){L.envoyer({t:'refus'});L.fermer();return say('Vos deux jeux n’ont pas la même version. Mettez-les à jour tous les deux, puis réessayez.')}
+  info={eqH:eq,eqG:h.eq.filter(k=>S[k]).map(finaleDe).slice(0,6),nom:(h.nom||'Ami').slice(0,10)};
+  if(info.eqG.length<3){L.fermer();return say('L’équipe de ton ami n’est pas valide.')}
+  info.seed=graine();L.envoyer({t:'start',seed:info.seed,eq:eq,nom:P.name})}
+ else{const f=fenetre({titre:'Rejoindre un salon',texte:'Tape le code à 4 caractères donné par ton ami.',champ:'CODE',boutons:[['Rejoindre',v=>v.trim()?v:false],['Annuler',()=>'x']]});
+  for(;;){const v=await f.pr;if(!v||v.v=='x')return;f.fermer();const g=fenetre({titre:'Rejoindre',texte:'Connexion au salon '+v.val.toUpperCase()+'…',boutons:[]});const r=await rejoindreSalon(v.val);g.fermer();
+   if(r.erreur){await say(ERR_NET[r.erreur]||'La connexion a échoué. Réessaie.');return}L=r.L;break}
+  L.envoyer({t:'hello',p:COMP.proto,e:EMPREINTE,eq,nom:P.name});
+  const w=fenetre({titre:'Salon',texte:'Connecté ! Échange des équipes…',boutons:[]});const s=await L.attendre(o=>o.t=='start'||o.t=='refus');w.fermer();
+  if(s.t=='fin'){L.fermer();return say('Ton ami s’est déconnecté.')}
+  if(s.t=='refus'){L.fermer();return say('Vos deux jeux n’ont pas la même version. Mettez-les à jour tous les deux, puis réessayez.')}
+  info={eqH:s.eq.filter(k=>S[k]).map(finaleDe).slice(0,6),eqG:eq,nom:(s.nom||'Ami').slice(0,10),seed:s.seed}}
+ jingle('capture');
+ try{for(let manche=1;;manche++){const res=await duelDirect(L,hote,info.eqH,info.eqG,info.seed,info.nom);
+   if(res=='forfait'||res=='quitte'||res=='desync'||L.fini)break;
+   const oui=await ask('Revanche ?');L.envoyer({t:'rev',m:manche,v:oui});if(!oui)break;
+   const r=await attendreMsg(L,o=>o.t=='rev'&&o.m==manche,info.nom);if(r.t=='fin'||!r.v){await say(`${info.nom} ne veut pas de revanche cette fois.`);break}
+   if(hote){info.seed=graine();L.envoyer({t:'seed',m:manche,seed:info.seed})}else{const s=await attendreMsg(L,o=>o.t=='seed'&&o.m==manche,info.nom);if(s.t=='fin')break;info.seed=s.seed}}}
+ finally{L.fermer()}}
+/* -- Combat contre un code d'équipe (équipe jouée par l'ordinateur) -- */
+async function combatCode(){const f=fenetre({titre:'Code d’équipe',texte:'Colle le code d’équipe que ton ami t’a envoyé.',champ:'LUMI-…',boutons:[['Combattre',v=>lireCode(v)?v:(f.texte('Ce code n’est pas valide. Vérifie-le.'),false)],['Annuler',()=>'x']]});
+ const v=await f.pr;if(!v||v.v=='x')return;const d=lireCode(v.val);const eq=await equipePrete();if(!eq)return;
+ const nom='Équipe de '+(d.nom?d.nom.charAt(0)+d.nom.slice(1).toLowerCase():'???');
+ await say(`${nom} : `+d.eq.map(k=>S[k][0]).join(', ')+'. Combat au niveau 80 !');
+ const vrai=P.team,sac=P.bag;P.team=eq.map(compet);P.bag={};let w=false;
+ try{w=await battle(d.eq.map(compet),{name:nom,gain:0,iq:.85,tour:1})}finally{P.team=vrai;P.bag=sac}
+ P.duels||={v:0,d:0};P.codes||={v:0,d:0};w?P.codes.v++:P.codes.d++;
+ await say(w?`Victoire contre l’${nom.charAt(0).toLowerCase()+nom.slice(1)} !`:`Défaite… L’${nom.charAt(0).toLowerCase()+nom.slice(1)} est redoutable. Retente ta chance !`)}
+async function partagerEquipe(){const eq=await equipePrete();if(!eq)return;const code=codeEquipe(eq,P.name);
+ const f=fenetre({titre:'Mon code d’équipe',texte:'Envoie ce code à ton ami : il pourra affronter ton équipe, jouée par l’ordinateur.',code,boutons:[['Partager',async()=>{f.texte(await partager('Affronte mon équipe dans Lumibêtes ! Code : '+code+'  https://k-simba.github.io/Lumibetes/'));return false}],['Fermer',()=>'x']]});await f.pr}
+/* -- Menu Multijoueur -- */
+async function multijoueur(){if(!P.flags?.hist&&!P.team?.length)return;
+ for(;;){const d=P.duels||{v:0,d:0};const o=['Combat en direct','Combat par code','Mon code d’équipe','Équipe compétition','Voir mon équipe','Règles','Retour'];
+  const i=await menu(o,96,4,138,`Multijoueur · ${d.v}V ${d.d}D`,['m_duel','m_duel','m_sauver','m_dresseur','m_carnet','m_missions',null]);
+  if(i<0||i==6)return;
+  if(i==0)await duelEnDirect();if(i==1)await combatCode();if(i==2)await partagerEquipe();if(i==3)await choisirEquipeCompet();
+  if(i==4){const eq=await equipePrete();if(eq)await voirEquipeCompet(eq)}
+  if(i==5){await say('Règle Compétition : chaque Lumibête passe au niveau 80, sous sa forme finale, avec ses 4 meilleures attaques. Pas d’objets.');await say('Ton équipe : de 3 à 6 Lumibêtes choisis parmi les espèces capturées dans ton Carnet, dont un seul légendaire ou fabuleux.');await say('Combat en direct : l’un crée un salon, l’autre tape son code. Il faut internet et que vous soyez connectés en même temps.');await say('Combat par code : ton ami t’envoie son code d’équipe, et tu affrontes son équipe jouée par l’ordinateur.')}}}
+/* icône du menu */
+ICON.m_duel=(()=>{const c=document.createElement('canvas');c.width=c.height=24;const g=c.getContext('2d');g.lineCap='round';
+ const epee=(a,col)=>{g.save();g.translate(12,12);g.rotate(a);g.strokeStyle='#223';g.lineWidth=4;g.beginPath();g.moveTo(0,-10);g.lineTo(0,7);g.stroke();g.strokeStyle=col;g.lineWidth=2;g.beginPath();g.moveTo(0,-9);g.lineTo(0,4);g.stroke();g.fillStyle='#223';g.fillRect(-5,4,10,3);g.fillStyle='#e0b020';g.fillRect(-4,5,8,1);g.fillStyle='#8a4a38';g.fillRect(-1,7,2,4);g.restore()};
+ epee(-.7,'#cfe8ff');epee(.7,'#ffd0d8');g.fillStyle='#ffe37a';g.beginPath();g.arc(12,12,2.2,0,7);g.fill();return c})();
+DICO.push(['Multijoueur','Multiplayer','Multijugador'],['Combat en direct','Live battle','Combate en directo'],['Combat par code','Battle by code','Combate por código'],['Mon code d’équipe','My team code','Mi código de equipo'],['Équipe compétition','Competition team','Equipo de competición'],['Voir mon équipe','View my team','Ver mi equipo'],['Règles','Rules','Reglas'],['Retour','Back','Volver'],['Créer un salon','Create a room','Crear una sala'],['Rejoindre un salon','Join a room','Unirse a una sala'],['Adversaire','Opponent','Rival'],['Abandon','Forfeit','Rendirse'],['Page suivante','Next page','Página siguiente'],['En attente de','Waiting for','Esperando a'],['Partager','Share','Compartir'],['Annuler','Cancel','Cancelar'],['Fermer','Close','Cerrar'],['Rejoindre','Join','Unirse'],['Combattre','Fight','Luchar'],['Revanche ?','Rematch?','¿Revancha?'],['Abandonner le combat ?','Forfeit the battle?','¿Rendirse?'],['Salon','Room','Sala'],['Salon créé','Room created','Sala creada'],['Connexion…','Connecting…','Conectando…'],['Code d’équipe','Team code','Código de equipo'],['Mon code d’équipe','My team code','Mi código de equipo'],
+ ['Donne ce code à ton ami.\nIl choisit « Rejoindre un salon » et le tape.','Give this code to your friend.\nThey choose “Join a room” and type it.','Dale este código a tu amigo.\nElige «Unirse a una sala» y lo escribe.'],['Tape le code à 4 caractères donné par ton ami.','Type the 4-character code from your friend.','Escribe el código de 4 caracteres de tu amigo.'],['Colle le code d’équipe que ton ami t’a envoyé.','Paste the team code your friend sent you.','Pega el código de equipo que te envió tu amigo.'],['Envoie ce code à ton ami : il pourra affronter ton équipe, jouée par l’ordinateur.','Send this code to your friend: they can fight your team, played by the computer.','Envía este código a tu amigo: podrá enfrentarse a tu equipo, controlado por la máquina.'],
+ ['Il te faut au moins 3 espèces capturées dans ton Carnet pour la compétition.','You need at least 3 species caught in your Notebook to compete.','Necesitas al menos 3 especies capturadas en tu Cuaderno para competir.'],['Ton équipe est déjà complète : 6 Lumibêtes.','Your team is already full: 6 Lumibêtes.','Tu equipo ya está completo: 6 Lumibêtes.'],['Un seul légendaire ou fabuleux par équipe.','Only one legendary or mythical per team.','Solo un legendario o mítico por equipo.'],['Choisis au moins 3 Lumibêtes.','Choose at least 3 Lumibêtes.','Elige al menos 3 Lumibêtes.'],['Équipe enregistrée ! Tous passent au niveau 80, sous leur forme finale, avec leurs meilleures attaques.','Team saved! All become level 80, fully evolved, with their best moves.','¡Equipo guardado! Todos pasan a nivel 80, evolucionados, con sus mejores ataques.'],
+ ['Règle Compétition : chaque Lumibête passe au niveau 80, sous sa forme finale, avec ses 4 meilleures attaques. Pas d’objets.','Competition rule: every Lumibête becomes level 80, fully evolved, with its 4 best moves. No items.','Regla de competición: cada Lumibête pasa a nivel 80, evolucionado, con sus 4 mejores ataques. Sin objetos.'],['Ton équipe : de 3 à 6 Lumibêtes choisis parmi les espèces capturées dans ton Carnet, dont un seul légendaire ou fabuleux.','Your team: 3 to 6 Lumibêtes from the species caught in your Notebook, with only one legendary or mythical.','Tu equipo: de 3 a 6 Lumibêtes de las especies capturadas, con un solo legendario o mítico.'],['Combat en direct : l’un crée un salon, l’autre tape son code. Il faut internet et que vous soyez connectés en même temps.','Live battle: one creates a room, the other types its code. You both need internet at the same time.','Combate en directo: uno crea una sala y el otro escribe su código. Ambos necesitáis internet a la vez.'],['Combat par code : ton ami t’envoie son code d’équipe, et tu affrontes son équipe jouée par l’ordinateur.','Battle by code: your friend sends their team code and you fight their team played by the computer.','Combate por código: tu amigo te envía su código y luchas contra su equipo controlado por la máquina.'],
+ ['Plus de PP !','No PP left!','¡Sin PP!'],['Tu abandonnes le combat.','You forfeit the battle.','Te rindes.'],['Match nul !','Draw!','¡Empate!'],['Impossible de charger la connexion. Vérifie internet et réessaie.','Could not load the connection. Check the internet and try again.','No se pudo cargar la conexión. Revisa internet y reinténtalo.'],['Aucun salon avec ce code. Vérifie le code avec ton ami.','No room with this code. Check it with your friend.','No hay sala con ese código. Revísalo con tu amigo.'],['Ce code n’est pas valide. Vérifie-le.','This code is not valid. Check it.','Este código no es válido. Revísalo.'],['Vos deux jeux n’ont pas la même version. Mettez-les à jour tous les deux, puis réessayez.','Your two games are not the same version. Update both, then try again.','Vuestros juegos no tienen la misma versión. Actualizad ambos y reintentad.'],['Ton ami s’est déconnecté.','Your friend disconnected.','Tu amigo se desconectó.'],['Connecté ! Échange des équipes…','Connected! Exchanging teams…','¡Conectado! Intercambiando equipos…'],['Copié !','Copied!','¡Copiado!'],['Partagé !','Shared!','¡Compartido!']);
+MODELES.push(['{} veut se battre !','{} wants to battle!','¡{} quiere luchar!']);
 for(const[f,e,s]of DICO)if(!T_MAP.has(f))T_MAP.set(f,[e,s]);
 
 requestAnimationFrame(loop);
