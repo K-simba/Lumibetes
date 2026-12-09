@@ -4104,15 +4104,15 @@ const ELEVES={arene:['Ambre',[['Mineur Kenji',[['galetou',9],['crabloc',10]]],['
  briseventA:['Alizée',[['Pilote Nils',[['mouetto',45],['ventaile',45]]],['Parapentiste Maya',[['givraile',45],['kiwo',46]]],['Pilote Malik',[['mouetto2',46],['flambaile',46]]]]],
  cimeA:['Orion',[['Astronome Lia',[['nebulin',50],['astrelle',50]]],['Médium Silas',[['meditchat',50],['songelet',51]]],['Rêveuse Eva',[['sylphine',50],['nebulaire',51]]]]]};
 const DIRES=['Tu ne passeras pas sans me battre !','Le Champion m’a confié la garde de cette salle.','Montre-moi si tu mérites d’affronter le Champion !'];
-const BLOQUE_A='TW#RGPBYocbpklQULKNHJAEegxyCXSuwZO[%≈_|~';
+const BLOQUE_A='TW#RGPBYocpklQULKNHJAEegxyCXSuwZO[%≈_|~';
 function zoneAtteinte(m,bloc){const h=m.h,w=m.w,dep=[6,h-2],k=(x,y)=>x+','+y,vu=new Set([k(...dep)]),f=[dep];
  const ok=(x,y)=>x>0&&y>0&&x<w-1&&y<h-1&&!BLOQUE_A.includes(m.g[y][x])&&!bloc.has(k(x,y))&&!m.npc.some(n=>n.x==x&&n.y==y);
- while(f.length){const[x,y]=f.shift();for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+a,ny=y+b;if(!vu.has(k(nx,ny))&&ok(nx,ny)){vu.add(k(nx,ny));f.push([nx,ny])}}}return vu.size}
+ while(f.length){const[x,y]=f.shift();for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+a,ny=y+b;if(!vu.has(k(nx,ny))&&ok(nx,ny)){vu.add(k(nx,ny));f.push([nx,ny])}}}zoneAtteinte.set=vu;return vu.size}
 function cheminLibre(m,bloc,base){return zoneAtteinte(m,bloc)>=base-bloc.size}
 for(const id in ELEVES){const m=MAPS[id];if(!m)continue;const[chef,liste]=ELEVES[id],bloc=new Set(),pris=[];
- const cands=[];for(let y=m.h-2;y>=Math.max(2,m.h-5);y--)for(let x=1;x<m.w-1;x++){if(Math.abs(x-6)<=1)continue;if(m.g[y][x]!='f')continue;if(m.npc.some(n=>Math.abs(n.x-x)+Math.abs(n.y-y)<2))continue;cands.push([x,y])}
- cands.sort((a,b)=>(b[1]-a[1])||(Math.abs(b[0]-6)-Math.abs(a[0]-6)));for(const x of[2,10,3,9])if(m.g[1][x]=='f'&&!m.npc.some(n=>n.x==x&&n.y==1))cands.push([x,1]);const base=zoneAtteinte(m,new Set());
- for(const[x,y]of cands){if(pris.length>=3)break;if(pris.some(([px,py])=>Math.abs(px-x)+Math.abs(py-y)<2))continue;bloc.add(x+','+y);if(cheminLibre(m,bloc,base))pris.push([x,y]);else bloc.delete(x+','+y)}
+ const cands=[];for(let y=m.h-2;y>=2;y--)for(let x=1;x<m.w-1;x++){if(Math.abs(x-6)<=1&&y>=m.h-5)continue;if(m.g[y][x]!='f')continue;cands.push([x,y,m.npc.some(n=>Math.abs(n.x-x)+Math.abs(n.y-y)<2)])}
+ cands.sort((a,b)=>(b[1]-a[1])||(Math.abs(b[0]-6)-Math.abs(a[0]-6)));for(const x of[2,10,3,9])if(m.g[1][x]=='f'&&!m.npc.some(n=>n.x==x&&n.y==1))cands.push([x,1]);const base=zoneAtteinte(m,new Set()),acces=zoneAtteinte.set;
+ for(const[ec,bas]of[[2,1],[1,1],[2,0],[1,2]])for(const[x,y,adj]of cands){if(pris.length>=3)break;if(bas==1&&y<m.h-5&&y>1)continue;if(adj&&bas!=2)continue;if(m.npc.some(n=>n.x==x&&n.y==y))continue;if(!acces.has(x+','+y)||pris.some(([px,py])=>px==x&&py==y||Math.abs(px-x)+Math.abs(py-y)<ec))continue;bloc.add(x+','+y);if(cheminLibre(m,bloc,base))pris.push([x,y]);else bloc.delete(x+','+y)}
  const ids=[];liste.forEach(([nom,team],i)=>{const p=pris[i];if(!p)return;const tid='ta'+id+i;ids.push(tid);const lvm=Math.max(...team.map(a=>a[1]));
   const n=trainer(m,p[0],p[1],['#6a5a8a','#5a7a9a','#8a5a5a'][i],tid,nom,team.map(a=>[...a]),180*lvm/9|0,nom.split(' ').slice(1).join(' ')+' : '+['Va, le Champion t’attend.','Bonne chance pour la suite !','Tu as gagné ma confiance.'][i]);
   const o=m.npc[m.npc.length-1];o.d=p[0]<6?'right':'left';o.intro=DIRES[i]});
